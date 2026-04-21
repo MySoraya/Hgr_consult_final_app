@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Règles pour la collection "users"
+    match /users/{userId} {
+      // Autoriser les administrateurs à lire les informations de tous les utilisateurs
+      allow read: if request.auth != null && request.auth.token.role == "admin";
+
+      // Autoriser chaque utilisateur à lire/écrire son propre document
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Règles pour la collection "appointments"
+    match /appointments/{appointmentId} {
+      // Autoriser les administrateurs à lire et écrire les rendez-vous
+      allow read, write: if request.auth != null && request.auth.token.role == "admin";
+
+      // Autoriser chaque patient à lire ses propres rendez-vous
+      allow read: if request.auth != null 
+                  && resource.data.patientId != null 
+                  && resource.data.patientId == request.auth.uid;
+
+      // Autoriser les patients à créer leurs propres rendez-vous
+      allow write: if request.auth != null 
+                   && request.resource.data.patientId != null 
+                   && request.auth.uid == request.resource.data.patientId;
+    }
+
+    // Règles pour la collection "doctors"
+    match /doctors/{doctorId} {
+      // Autoriser les administrateurs à lire les informations des médecins
+      allow read: if request.auth != null && request.auth.token.role == "admin";
+
+      // Autoriser les médecins à lire leurs propres informations
+      allow read: if request.auth != null && request.auth.uid == doctorId;
+
+      // Autoriser les utilisateurs connectés à lire les médecins (option pour tests)
+      allow read: if request.auth != null;
+    }
+
+    // Règles pour la collection "notifications"
+    match /notifications/{notificationId} {
+      // Autoriser tous les utilisateurs connectés à lire leurs notifications
+      allow read: if request.auth != null;
+
+      // Autoriser uniquement les administrateurs à écrire ou modifier les notifications
+      allow write: if request.auth != null && request.auth.token.role == "admin";
+    }
+
+    // Règles générales : Bloquer tout autre accès
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

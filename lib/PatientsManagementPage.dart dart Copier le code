@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+
+class PatientsManagementPage extends StatelessWidget {
+  const PatientsManagementPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Gestion des Patients')),
+      body: const Center(
+        child: Text('Contenu de la gestion des patients ici'),
+      ),
+    );
+  }
+}
